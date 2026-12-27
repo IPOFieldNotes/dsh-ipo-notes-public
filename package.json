@@ -72,8 +72,8 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/1812647239ch-crypto/dsh-ipo-notes-public.git"
+    "url": "git+https://github.com/IPOFieldNotes/dsh-ipo-notes-public.git"
   },
-  "homepage": "https://github.com/1812647239ch-crypto/dsh-ipo-notes-public#readme",
-  "author": "1812647239ch-crypto"
+  "homepage": "https://github.com/IPOFieldNotes/dsh-ipo-notes-public#readme",
+  "author": "IPOFieldNotes"
 }

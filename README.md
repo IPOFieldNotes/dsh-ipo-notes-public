@@ -7,7 +7,7 @@ DeepSeek Harness 桌面插件。启用后自动在本机建立新股日历与上
 在 DeepSeek Harness 的「插件 → 添加插件」中粘贴下方仓库地址，核对包名为 `dsh-ipo-notes-public` 后安装并启用。完全退出并重新打开客户端。
 
 ```text
-https://github.com/1812647239ch-crypto/dsh-ipo-notes-public
+https://github.com/IPOFieldNotes/dsh-ipo-notes-public
 ```
 
 点击侧栏「打新笔记（公开版）」可选开盘估算、新股日历、卖出复盘、五档对照。点击只会追加草稿。工作区为 `~/Documents/打新笔记（公开版）`，主页显示最近 8 条非空主会话。旧版会话仍在原工作区。
