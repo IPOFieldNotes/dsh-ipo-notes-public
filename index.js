@@ -59,7 +59,7 @@ export function apply(ctx){
     }},
     output:{schema:{type:'object',properties:{report:{type:'string'}},required:['report'],additionalProperties:false},
       render:(_,result)=>[{type:'text',text:result.report}]},
-    execute:async args=>({report:preview(args)??('v0.5.0-dev.3 ｜ 历史复盘，仅供研究。\n'+query(args))})
+    execute:async args=>({report:preview(args)??('历史复盘，仅供研究。\n'+query(args))})
   }))
 }
 export default {name,inject,apply}

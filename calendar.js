@@ -37,7 +37,7 @@ function format(map,status,start,end,stock){
   }
   if(!x.date&&(stock||x.apply&&x.apply>=start&&x.apply<end))rows.push('上市日待定 '+x.stock+' '+x.name)
  }
- return ['v0.5.0-dev.3 ｜ '+status,...(rows.length?rows.sort():['本地未查到，不能确认无安排。'])].join('\n')
+ return [status,...(rows.length?rows.sort():['本地未查到，不能确认无安排。'])].join('\n')
 }
 export const calendarTool={name:'ipo_public_calendar',label:'打新笔记 · 发行日历',description:'查询申购、中签公告、缴款和上市日。按股票查询返回全部已知日期，默认从北京时间今天起7天。',parameters:{type:'object',additionalProperties:false,properties:{refresh:{type:'boolean',description:'立即联网更新发行日历和首日行情'},start:{type:'string',description:'YYYY-MM-DD'},days:{type:'integer',minimum:1,maximum:31},stock:{type:'string'}}},output:{schema:{type:'object',properties:{report:{type:'string'}},required:['report'],additionalProperties:false},render:(_,v)=>[{type:'text',text:v.report}]},execute:async a=>{
  let note=''

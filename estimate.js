@@ -60,7 +60,7 @@ export function predict(a={},page=false){
  }
  const ref=()=>reference(x,sample,gs)
  const summary=(band,stale)=>brief(x,sample,gs,band,page,stale)
- const basic=()=>a.details!==true?summary(undefined,Date.parse(x.date)-Date.parse(sample.filter(r=>r.date<x.date).at(-1)?.date)>14*86400000):['v0.5.0-dev.3 ｜ '+(x.name||code||'新股情景')+' '+(listed||'上市日待定')+' '+[x.board,x.industry].filter(Boolean).join(' ')+' 发行价 '+x.issue+'元（历史分位试算）',ref()].join('\n')
+ const basic=()=>a.details!==true?summary(undefined,Date.parse(x.date)-Date.parse(sample.filter(r=>r.date<x.date).at(-1)?.date)>14*86400000):[(x.name||code||'新股情景')+' '+(listed||'上市日待定')+' '+[x.board,x.industry].filter(Boolean).join(' ')+' 发行价 '+x.issue+'元（历史分位试算）',ref()].join('\n')
  if(!x.board||(!known&&![x.cap,x.floatCap,x.raiseAmount,x.pe,x.win,x.sectorPE].some(positive)))return basic()
  const past=sample.filter(r=>r.date<x.date&&r.board===x.board&&r.stock!==x.stock)
  const z=cal.filter(r=>r.date<x.date).slice(-150).map(r=>r.res)
@@ -80,7 +80,7 @@ export function predict(a={},page=false){
   return summary(band,stale)
  }
  const price=g=>fmt(x.issue*(1+g/100))
- const lines=['v0.5.0-dev.3 ｜ '+(known?x.name+' '+x.stock+(x.date<'2025'?' 历史回放':' 双窗口研究试算'):'注册制新股情景估算')+' '+(listed||'上市日待定')+' '+x.board+' '+(x.industry||'')+' 发行价 '+x.issue+'元',
+ const lines=[(known?x.name+' '+x.stock+(x.date<'2025'?' 历史回放':' 双窗口研究试算'):'注册制新股情景估算')+' '+(listed||'上市日待定')+' '+x.board+' '+(x.industry||'')+' 发行价 '+x.issue+'元',
  '估计开盘价 '+price(band[1])+'元，参考区间 '+price(band[0])+'～'+price(band[2])+'元',
  '涨幅估计 '+fmt(band[1])+'%，参考区间 '+fmt(band[0])+'%～'+fmt(band[2])+'%']
  lines.push(x.modelLabel+'，使用 '+x.date+' 之前的样本。'+describe(x))
