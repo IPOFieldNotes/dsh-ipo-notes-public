@@ -1,0 +1,10 @@
+*.json
+!package.json
+!locale/*.json
+.env*
+.npmrc
+.DS_Store
+*.tgz
+*.zip
+*.log
+node_modules/

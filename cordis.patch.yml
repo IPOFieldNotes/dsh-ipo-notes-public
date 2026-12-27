@@ -1,0 +1,13 @@
+- insert:
+    - id: ipo-public-inline
+      name: dsh-ipo-notes-public
+    - id: preset-ipo-notes-public
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: ipo-notes-public
+        name: 打新笔记（公开版）
+        description: 对话内调价、盈亏试算、开盘高低估分档、发行日历、导入数据后复盘
+        order: 198
+        plugins:
+          - id: ipo-public-replay
+            name: dsh-ipo-notes-public/agent

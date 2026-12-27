@@ -1,0 +1,73 @@
+{
+  "name": "dsh-ipo-notes-public",
+  "version": "0.5.0-dev.2",
+  "type": "module",
+  "description": "打新笔记（公开版）· 本地导入、开盘区间与盈亏试算",
+  "keywords": [
+    "dsh",
+    "dsh-plugin"
+  ],
+  "exports": {
+    ".": "./host.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./agent": "./index.js",
+    "./client": "./client.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-chat",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test public.test.js sidebar.test.js"
+  },
+  "files": [
+    "README.md",
+    "bands.js",
+    "calendar.js",
+    "client.js",
+    "cordis.patch.yml",
+    "dynamic.js",
+    "engine.js",
+    "estimate.js",
+    "facts.js",
+    "finance.js",
+    "host.js",
+    "icon.svg",
+    "index.js",
+    "liveModel.js",
+    "locale/*.json",
+    "model.js",
+    "opening.js",
+    "package.json",
+    "peer.js",
+    "price.html",
+    "profiles.js",
+    "public.test.js",
+    "state.js",
+    "view.js",
+    "LICENSE",
+    "sidebar.test.js"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.1"
+  },
+  "icon": "./icon.svg",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/1812647239ch-crypto/dsh-ipo-notes-public.git"
+  },
+  "homepage": "https://github.com/1812647239ch-crypto/dsh-ipo-notes-public#readme",
+  "author": "1812647239ch-crypto"
+}
