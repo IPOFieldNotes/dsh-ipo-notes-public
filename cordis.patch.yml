@@ -6,7 +6,7 @@
       config:
         id: ipo-notes-public
         name: 打新笔记（公开版）
-        description: 对话内调价、盈亏试算、开盘高低估分档、发行日历、导入数据后复盘
+        description: 自动同步新股日历与首日行情，支持开盘估算、五档对照和开收盘复盘
         order: 198
         plugins:
           - id: ipo-public-replay

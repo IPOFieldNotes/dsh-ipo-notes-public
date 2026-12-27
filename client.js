@@ -74,13 +74,13 @@ window.__ModuleLoader__.load({id:'dsh-ipo-notes-public',factory:require=>{
 
  const IPO_PANEL = 'ipo-notes-public-home'
  const IPO_TASKS = [
-   { id: 'estimate', title: '开盘估算', desc: '输入价格试算盈亏，导入历史后可估算区间',
+   { id: 'estimate', title: '开盘估算', desc: '用历史首日涨幅估算区间与盈亏',
      prompt: '帮我估算一只新股的开盘参考价。请先问我股票名称或代码；如果我已经给了发行价，可以直接计算。' },
-   { id: 'calendar', title: '新股日历', desc: '查看已导入的申购、缴款、上市安排',
+   { id: 'calendar', title: '新股日历', desc: '查看近期申购、缴款和上市安排',
      prompt: '查看未来七天的新股日历。' },
-   { id: 'replay', title: '卖出复盘', desc: '导入复盘数据后，比较历史卖出方案',
-     prompt: '我想复盘一只新股的卖出方案，请先确认股票名称和持股数量。' },
-   { id: 'tiers', title: '五档对照', desc: '按发行价和已导入的历史样本划分五档',
+   { id: 'replay', title: '卖出复盘', desc: '比较上市首日开盘与收盘卖出的盈亏',
+     prompt: '请列出最近可复盘的新股，确认持股数量后比较首日开盘和收盘卖出的盈亏。' },
+   { id: 'tiers', title: '五档对照', desc: '按发行价和历史涨幅划分五档',
      prompt: '请按发行价列出五档历史开盘涨幅及对应价格区间。如果我还没提供发行价，请先询问。' }
  ]
 
@@ -192,7 +192,7 @@ window.__ModuleLoader__.load({id:'dsh-ipo-notes-public',factory:require=>{
    return h('section', { style: homeStyle.page, 'aria-label': '打新笔记（公开版）入口' },
      h('div', { style: homeStyle.inner },
        h('h1', { style: homeStyle.title }, '打新笔记（公开版）'),
-       h('p', { style: homeStyle.lead }, '公开版使用本地导入的数据。首次试用可直接输入「发行价20元，卖价25元，500股，算一下盈亏」。选择任务只会追加草稿。'),
+       h('p', { style: homeStyle.lead }, '首次启用自动同步新股日历和首日行情。可发送「查看新股日历」检查同步进度，或直接输入发行价、卖价与股数试算。'),
        error ? h('p', { role: 'alert', style: homeStyle.error }, error) : null,
        h('div', { style: homeStyle.grid }, IPO_TASKS.map(task =>
          h('button', { key: task.id, type: 'button', disabled: !!pending, style: homeStyle.card, onClick: () => open(task) },

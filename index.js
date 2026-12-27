@@ -1,3 +1,4 @@
+import {dailyReplay} from './market.js'
 import {input} from './state.js'
 let registerEstimate,predict
 try{
@@ -9,7 +10,7 @@ try{
  registerEstimate=ctx=>ctx.effect(()=>ctx.tools.register({...calendarTool,parameters:{type:'object',properties:{stock:{type:'string'},issue:{type:'number'},open:{type:'number'},gains:{type:'array',items:{type:'number'}}}},name:'ipo_public_open_estimate',label:'开盘估算不可用',description:predict(),execute:async()=>({report:predict()})}))
 }
 import {calendarTool,current} from './calendar.js'
-let modes=['三种对比','收益优先','回撤优先','收益风险平衡','五股复盘'],query=()=> '请导入兼容的 data.json 和 m11.json 复盘数据后重启助手。'
+let modes=['三种对比','收益优先','回撤优先','收益风险平衡','五股复盘'],query=dailyReplay
 export {query}
 
 
@@ -37,12 +38,12 @@ export function apply(ctx){
   ctx.effect(()=>ctx.tools.register(calendarTool))
   ctx.effect(()=>ctx.systemPrompt.section({
     name:'ipo-notes:guidance',order:ctx.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_PREFIX'),
-    text:'只可使用用户导入的数据和明确提供的价格，缺少数据时说明限制，不得编造估算。你是打新笔记助手，新股问价、中签后多少钱卖、最合适卖出价或对标股票，优先只调用 ipo_public_open_estimate，即使提到股数也不查复盘。历史对照充足时可显示试算卡。正文简短给开盘参考价、区间和用户所问的盈亏，保留简短风险和未核实字段。只有用户要求才另列五档或对标表，不要主动生成附件。禁止把开盘价说成最佳卖点，不主动建议挂单或分批，不加版本、内部样本库说明、缴款日历、分位术语或“我的看法”。问日历、申购、缴款、上市安排用 ipo_public_calendar，问开盘预测、估值、情景涨幅用 ipo_public_open_estimate。保留过期提示。以下仅适用于明确要求历史交易复盘或模拟分批的情况，调用 ipo_public_sell_replay 取数。未指定股票先列样本。仅给股票或中签数量时不指定批数，调用三种对比。指定偏好用 mode 原名，不自行换算股数。M11 逐档列观察与模拟时间、每笔股数、净收益、较开盘差额和最大回撤，说明统一规则并非单股最优，禁止混入五股分笔结果。用户明确要自定义、逐股最高或五股比较时用五股复盘。以下仅适用五股复盘。按计划与实际逐单列时间、股数、净收益、相对开盘增量、组合回撤。对比整签和分批的净差、回撤百分点，区分收益最高和降低回撤的方案。问五只分别最佳用逐股，问同一规则用五股，禁止把逐股事后最高当成可提前选择的规则。固定时间是预先安排，回撤只在信号后下一行模拟。说明事后筛选局限，不用历史最高指导未发生交易，不推算库外数据，不下单。'
+    text:'只可使用工具提供的行情、用户导入数据和明确提供的价格。用户说刷新日历时传 refresh=true。日线复盘只比较首日开盘和收盘，不能据此推算盘中成交或分批卖点，缺少数据时说明限制，不得编造估算。你是打新笔记助手，新股问价、中签后多少钱卖、最合适卖出价或对标股票，优先只调用 ipo_public_open_estimate，即使提到股数也不查复盘。历史对照充足时可显示试算卡。正文简短给开盘参考价、区间和用户所问的盈亏，保留简短风险和未核实字段。只有用户要求才另列五档或对标表，不要主动生成附件。禁止把开盘价说成最佳卖点，不主动建议挂单或分批，不加版本、内部样本库说明、缴款日历、分位术语或“我的看法”。问日历、申购、缴款、上市安排用 ipo_public_calendar，问开盘预测、估值、情景涨幅用 ipo_public_open_estimate。保留过期提示。以下仅适用于明确要求历史交易复盘或模拟分批的情况，调用 ipo_public_sell_replay 取数。未指定股票先列样本。仅给股票或中签数量时不指定批数，调用三种对比。指定偏好用 mode 原名，不自行换算股数。M11 逐档列观察与模拟时间、每笔股数、净收益、较开盘差额和最大回撤，说明统一规则并非单股最优，禁止混入五股分笔结果。用户明确要自定义、逐股最高或五股比较时用五股复盘。以下仅适用五股复盘。按计划与实际逐单列时间、股数、净收益、相对开盘增量、组合回撤。对比整签和分批的净差、回撤百分点，区分收益最高和降低回撤的方案。问五只分别最佳用逐股，问同一规则用五股，禁止把逐股事后最高当成可提前选择的规则。固定时间是预先安排，回撤只在信号后下一行模拟。说明事后筛选局限，不用历史最高指导未发生交易，不推算库外数据，不下单。'
   }))
   const time={type:'string',description:'HH:MM 或 回撤3% 等，开盘09:25，收盘15:00'}
   ctx.effect(()=>ctx.tools.register({
     name:'ipo_public_sell_replay',label:'打新笔记 · 计算每批卖出时间与股数',
-    description:'仅用于历史卖出复盘。新股问卖价请用 ipo_public_open_estimate。'+query()+'。仅五股复盘可自定义固定点09:25、09:35、09:45、10:00、10:30、11:30、13:30、14:30、15:00。回撤2/3/5/8/10/15%。',
+    description:'仅用于历史卖出复盘。默认按首日开收盘比较。新股问卖价请用 ipo_public_open_estimate。'+query()+'。仅五股复盘可自定义固定点09:25、09:35、09:45、10:00、10:30、11:30、13:30、14:30、15:00。回撤2/3/5/8/10/15%。',
     parameters:{type:'object',additionalProperties:false,properties:{
       mode:{type:'string',enum:modes,description:'单股默认三种对比，可选收益优先、回撤优先、收益风险平衡。仅原五股回测或自定义约束用五股复盘。'},
       stock:{type:'string',description:'简称、代码、逐股（各自选优）、五股（同一规则）或留空列样本'},
@@ -58,7 +59,7 @@ export function apply(ctx){
     }},
     output:{schema:{type:'object',properties:{report:{type:'string'}},required:['report'],additionalProperties:false},
       render:(_,result)=>[{type:'text',text:result.report}]},
-    execute:async args=>({report:preview(args)??('v0.4.5 ｜ 历史复盘，仅供研究。\n'+query(args))})
+    execute:async args=>({report:preview(args)??('v0.5.0-dev.3 ｜ 历史复盘，仅供研究。\n'+query(args))})
   }))
 }
 export default {name,inject,apply}

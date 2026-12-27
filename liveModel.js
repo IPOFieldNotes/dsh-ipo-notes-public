@@ -13,3 +13,20 @@ export function engine(rows){
   return {s,pred,band:calibrate(pred.双窗口,prior),mood:[pct(s.fast),pct(s.m),100*s.down]}
  }
 }
+
+// Rolling calibration for a fresh installation without a precomputed residual table.
+export function localForecast(rows,x){
+ const prior=rows.filter(r=>r.date<x.date&&r.stock!==x.stock)
+ if(prior.length<130)return null
+ const h=prepare(prior.slice(-460))
+ const errors=[]
+ for(const row of h.slice(-60)){
+  if(h[99].date>=row.date)continue
+  const {pred}=forecasts(h,row,row.date)
+  const delta=row.y-pred.双窗口
+  if(Number.isFinite(delta))errors.push(delta)
+ }
+ if(errors.length<30)return null
+ const {s,pred}=forecasts(h,x,x.date)
+ return {s,pred,band:calibrate(pred.双窗口,errors),mood:[pct(s.fast),pct(s.m),100*s.down]}
+}

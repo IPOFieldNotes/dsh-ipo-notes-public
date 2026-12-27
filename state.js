@@ -22,3 +22,37 @@ export function rows(file){
  }
  return list.sort((a,b)=>String(a.date).localeCompare(String(b.date)))
 }
+
+// Downloaded snapshots stay outside the plugin and never overwrite user imports.
+import {mkdirSync,writeFileSync,renameSync,unlinkSync,existsSync,statSync} from 'node:fs'
+import {randomUUID} from 'node:crypto'
+const cache=join(dir,'cache')
+export function load(name,strict=false){
+ try{
+  const data=JSON.parse(readFileSync(join(cache,name),'utf8'))
+  if(!Array.isArray(data.rows)||!Number.isFinite(Date.parse(data.at))||data.rows.some(r=>!r?.stock))throw Error('同步缓存格式异常')
+  return data
+ }catch(e){
+  if(e.code!=='ENOENT'&&strict)throw e
+  return {rows:[],at:null,warning:e.code==='ENOENT'?'':'缓存读取失败。'}
+ }
+}
+export function save(name,value){
+ mkdirSync(cache,{recursive:true,mode:0o700})
+ const target=join(cache,name),tmp=target+'.'+randomUUID()+'.tmp'
+ try{
+  writeFileSync(tmp,JSON.stringify(value),{flag:'wx',mode:0o600})
+  renameSync(tmp,target)
+ }finally{if(existsSync(tmp))unlinkSync(tmp)}
+}
+export function lock(){
+ mkdirSync(cache,{recursive:true,mode:0o700})
+ const file=join(cache,'.sync-lock')
+ const token=JSON.stringify({pid:process.pid,id:randomUUID()})
+ try{writeFileSync(file,token,{flag:'wx',mode:0o600})}
+ catch(e){
+  if(e.code!=='EEXIST')throw e
+  throw Error(Date.now()-statSync(file).mtimeMs>300000?'同步锁超时，请确认无同步进程后移除 '+file:'已有同步任务运行中')
+ }
+ return ()=>{if(readFileSync(file,'utf8')===token)unlinkSync(file)}
+}

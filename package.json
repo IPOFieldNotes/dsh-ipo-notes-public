@@ -1,8 +1,8 @@
 {
   "name": "dsh-ipo-notes-public",
-  "version": "0.5.0-dev.2",
+  "version": "0.5.0-dev.3",
   "type": "module",
-  "description": "打新笔记（公开版）· 本地导入、开盘区间与盈亏试算",
+  "description": "打新笔记（公开版）· 自动同步发行日历、首日行情、历史分档与开收盘复盘",
   "keywords": [
     "dsh",
     "dsh-plugin"
@@ -29,7 +29,8 @@
     }
   },
   "scripts": {
-    "test": "node --test public.test.js sidebar.test.js"
+    "test": "node --test public.test.js sidebar.test.js sync.test.js",
+    "sync": "node sync.js"
   },
   "files": [
     "README.md",
@@ -57,7 +58,12 @@
     "state.js",
     "view.js",
     "LICENSE",
-    "sidebar.test.js"
+    "sidebar.test.js",
+    "announcements.js",
+    "market.js",
+    "sync.js",
+    "schedule.js",
+    "sync.test.js"
   ],
   "engines": {
     "dsh": "^0.3.0-rc.1"
