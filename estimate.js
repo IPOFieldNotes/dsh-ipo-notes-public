@@ -2,7 +2,7 @@
 import {complete,describe,labels,shanghaiDay} from './facts.js'
 import {engine,localForecast} from './liveModel.js'
 import {pct} from './dynamic.js'
-import {input} from './state.js'
+import {input,baseline,customHistory} from './state.js'
 import {marketRows as readMarket} from './market.js'
 const imported=new Set(history.map(r=>r.stock))
 const marketRows=()=>readMarket().filter(r=>!imported.has(r.stock))
@@ -27,6 +27,7 @@ export function predict(a={},page=false){
  const code=String(a.stock||'').trim()
  const {map}=current()
  const sample=full.concat(marketRows().map(r=>({...map.get(r.stock),...r}))).filter(r=>{
+  if(!customHistory&&baseline.history&&imported.has(r.stock))return true
   const source=map.get(r.stock)
   return !source||(!source.conflict&&(!source.issue||source.issue===r.issue)&&(!source.date||source.date===r.date))
  }).sort((a,b)=>a.date.localeCompare(b.date)||a.stock.localeCompare(b.stock))
@@ -66,7 +67,7 @@ export function predict(a={},page=false){
  const past=sample.filter(r=>r.date<x.date&&r.board===x.board&&r.stock!==x.stock)
  const z=cal.filter(r=>r.date<x.date).slice(-150).map(r=>r.res)
  if(past.length<20)return basic()
- const calibrated=full.length>=1200&&z.length>=50&&full.every(r=>sample.includes(r))
+ const calibrated=!customHistory&&baseline.history&&z.length>=50
  const info=calibrated?(x.date>='2025'?rolling(x):null):localForecast(sample,x)
  if(!calibrated&&!info)return basic()
  const pred=info?null:fit(x)?.()

@@ -2,7 +2,7 @@
 import {sync} from './sync.js'
 import {marketRows} from './market.js'
 import {complete,disagreement} from './facts.js'
-import {rows,load} from './state.js'
+import {rows,load,baseline} from './state.js'
 const stamp=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date())
 const valid=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d
 export function calendar({start=stamp(),days=7,stock}={}){
@@ -16,9 +16,15 @@ export function current(){
  const w=load('watch.json')
  let status=w.at?'发行日历更新于 '+w.at+'，共 '+w.rows.length+' 条。'+
    (Date.now()-Date.parse(w.at)>86400000?'缓存超过 24 小时。':''):'暂无联网快照。'
- status+=(w.warning||'')+' 已同步首日行情 '+marketRows().length+' 只。'
- for(const x of w.rows)map.set(x.stock,complete(x))
- try{for(const x of rows('issues')){
+ status+=(baseline.history?' 内置模型样本 '+(baseline.history.length+baseline.recent.length)+' 只。':'')+(w.warning||'')+' 首日行情缓存 '+marketRows().length+' 只。'
+ for(const x of [...(baseline.issues||[]),...(baseline.updates||[])])map.set(x.stock,complete(x))
+ for(const x of w.rows){
+  const old=map.get(x.stock)
+  const conflict=old&&(disagreement(old,x).length||['date','apply','ballot','pay'].some(k=>old[k]&&x[k]&&old[k]!==x[k]))
+  const present=Object.fromEntries(Object.entries(x).filter(([,v])=>v!=null))
+  map.set(x.stock,complete({...old,...present,...(conflict?{conflict:true}:{})}))
+ }
+ try{const manual=rows('issues');if(manual!==baseline.issues)for(const x of manual){
   const cached=map.get(x.stock)
   const conflict=cached&&(disagreement(cached,x).length||['date','apply','ballot','pay'].some(k=>cached[k]&&x[k]&&cached[k]!==x[k]))
   map.set(x.stock,complete({...cached,...x,...(conflict?{conflict:true}:{})}))

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import {load,save as write} from './state.js'
+import {load,save as write,baseline,customHistory} from './state.js'
 export function marketRows(){
  return load('mood-cache.json').rows.filter(r=>r.issue>0&&r.open>0&&Number.isFinite(r.gain)&&
    Math.abs(100*(r.open/r.issue-1)-r.gain)<1e-6)
@@ -28,8 +28,10 @@ export async function updateMarket(rows,signal){
   const row=byCode.get(p.stock)
   return !row||(!row.conflict&&row.date===p.date&&row.issue===p.issue)
  })
- const known=new Set(accepted.map(r=>r.stock))
- const pending=pool.filter(r=>!known.has(r.stock))
+ const known=new Set(accepted.filter(r=>r.close>0).map(r=>r.stock))
+ // A partial cache from 0.5.0 must never replace or retrain the frozen history.
+ const cutoff=customHistory?null:baseline.recent?.at(-1)?.date
+ const pending=pool.filter(r=>!known.has(r.stock)&&(!cutoff||r.date>cutoff))
  const save=()=>write('mood-cache.json',{at:new Date().toISOString(),
   rows:accepted.sort((a,b)=>a.date.localeCompare(b.date)||a.stock.localeCompare(b.stock))})
  const timeout=AbortSignal.timeout(60000)
@@ -50,8 +52,10 @@ export async function updateMarket(rows,signal){
   if(!Array.isArray(data))throw Error('行情格式异常')
   for(const x of batch){
    const hit=extract(x,data)
-   if(hit)accepted.push({...hit,source:url})
-   else missed++
+   const prior=accepted.find(r=>r.stock===x.stock)
+   if(!hit||prior&&prior.open!==hit.open){missed++;continue}
+   if(prior)Object.assign(prior,hit)
+   else accepted.push({...hit,source:url})
   }
   stop.throwIfAborted()
   save()
@@ -68,7 +72,7 @@ export function dailyReplay(a={}){
   const v=list.get(r.stock)
   return r.close>0&&v&&!v.conflict&&v.date===r.date&&v.issue===r.issue
  }).reverse()
- if(!all.length)return '暂无完整开收盘行情，请刷新新股日历。分钟复盘请导入 data.json 和 m11.json。'
+ if(!all.length)return '暂无完整开收盘日线，请刷新新股日历。'
  if(!key)return '可按首日开收盘复盘 '+all.length+' 只。最近上市：'+all.slice(0,8).map(r=>r.name+' '+r.stock).join('、')+'。请提供股票和股数。'
  const hits=all.filter(r=>[r.stock,r.stock.slice(0,6),r.name].includes(key))
  if(hits.length!==1)return '没有唯一匹配的已核实首日开收盘记录，请检查代码或刷新新股日历。'

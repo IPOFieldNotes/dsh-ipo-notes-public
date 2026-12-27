@@ -193,7 +193,7 @@ window.__ModuleLoader__.load({id:'dsh-ipo-notes-public',factory:require=>{
    return h('section', { style: homeStyle.page, 'aria-label': '打新笔记（公开版）入口' },
      h('div', { style: homeStyle.inner },
        h('h1', { style: homeStyle.title }, '打新笔记（公开版）'),
-       h('p', { style: homeStyle.lead }, '首次启用自动同步新股日历和首日行情。可发送「查看新股日历」检查同步进度，或直接输入发行价、卖价与股数试算。'),
+       h('p', { style: homeStyle.lead }, '已内置历史样本和复盘方案，首次使用即可试算。联网后自动更新日历与首日行情。'),
        error ? h('p', { role: 'alert', style: homeStyle.error }, error) : null,
        h('div', { style: homeStyle.grid }, IPO_TASKS.map(task =>
          h('button', { key: task.id, type: 'button', disabled: !!pending, style: homeStyle.card, onClick: () => open(task) },

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import test from 'node:test'
+process.env.IPO_PUBLIC_BASELINE='0'
 import assert from 'node:assert/strict'
 import {mkdtempSync,rmSync,writeFileSync,readFileSync} from 'node:fs'
 import {join} from 'node:path'

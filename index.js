@@ -22,7 +22,16 @@ const {engine}=await import('./engine.js')
 const profiles=await import('./profiles.js')
 modes=profiles.modes
 const samples=input('data',[])
-if(samples.length||input('m11',{}).stocks?.length)query=profiles.withProfiles(engine(samples),new Set(samples.map(c=>c.code)))
+const stocks=input('m11',{}).stocks||[]
+if(samples.length||stocks.length){
+ const minute=profiles.withProfiles(engine(samples),new Set(samples.map(c=>c.code)))
+ query=(args={})=>{
+  const key=String(args.stock||'').trim().toUpperCase()
+  if(!key)return minute()+'\n'+dailyReplay()
+  const known=[...stocks,...samples].some(r=>[r.name,r.code,r.code.slice(0,6),r.code.slice(-2)+r.code.slice(0,6)].includes(key))
+  return known||['五股','逐股'].includes(key)?minute(args):dailyReplay(args)
+ }
+}
 }catch(e){console.warn(e.message)}
 export const name='ipo-public-replay'
 export const inject=['tools','systemPrompt']
@@ -44,7 +53,7 @@ export function apply(ctx){
   const time={type:'string',description:'HH:MM 或 回撤3% 等，开盘09:25，收盘15:00'}
   ctx.effect(()=>ctx.tools.register({
     name:'ipo_public_sell_replay',label:'打新笔记 · 计算每批卖出时间与股数',
-    description:'仅用于历史卖出复盘。默认按首日开收盘比较。新股问卖价请用 ipo_public_open_estimate。'+query()+'。仅五股复盘可自定义固定点09:25、09:35、09:45、10:00、10:30、11:30、13:30、14:30、15:00。回撤2/3/5/8/10/15%。',
+    description:'仅用于历史卖出复盘。内置分钟样本支持分批复盘，其余按可用的日线比较。新股问卖价请用 ipo_public_open_estimate。'+query()+'。仅五股复盘可自定义固定点09:25、09:35、09:45、10:00、10:30、11:30、13:30、14:30、15:00。回撤2/3/5/8/10/15%。',
     parameters:{type:'object',additionalProperties:false,properties:{
       mode:{type:'string',enum:modes,description:'单股默认三种对比，可选收益优先、回撤优先、收益风险平衡。仅原五股回测或自定义约束用五股复盘。'},
       stock:{type:'string',description:'简称、代码、逐股（各自选优）、五股（同一规则）或留空列样本'},
