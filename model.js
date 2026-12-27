@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import {history,quantile} from './opening.js'
 export const labels={cap:'发行总市值亿',floatCap:'首发流通市值亿',raiseAmount:'募集金额亿',volume:'发行股数',issue:'发行价元',ratio:'流通占比',pe:'发行PE',sectorPE:'行业PE',premium:'行业相对溢价',win:'网上中签率',sector:'同行业历史涨幅',recent:'近期市场涨幅',board:'板块'}
 const med=v=>quantile(v,.5),log=v=>v>0?Math.log(v):NaN

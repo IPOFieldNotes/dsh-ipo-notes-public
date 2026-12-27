@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import {sync} from './sync.js'
 import {marketRows} from './market.js'
 import {complete,disagreement} from './facts.js'

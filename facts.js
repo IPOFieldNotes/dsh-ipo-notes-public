@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 export const positive=n=>Number.isFinite(n)&&n>0
 export const shanghaiDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date())
 export const boardOf=code=>/^688/.test(code)?'科创板':/^30[01]/.test(code)?'创业板':/^60[0135]/.test(code)?'沪主板':/^00[0123]/.test(code)?'深主板':undefined

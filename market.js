@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import {load,save as write} from './state.js'
 export function marketRows(){
  return load('mood-cache.json').rows.filter(r=>r.issue>0&&r.open>0&&Number.isFinite(r.gain)&&

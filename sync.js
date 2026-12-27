@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import {complete,positive,shanghaiDay} from './facts.js'
 import {enrich} from './announcements.js'
 import {updateMarket} from './market.js'

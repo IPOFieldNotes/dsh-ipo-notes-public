@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import {rows} from './state.js'
 export const history=rows('history')
 export function quantile(values,p){

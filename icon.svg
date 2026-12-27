@@ -1,1 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#103444"/><rect x="22" y="18" width="57" height="63" rx="8" fill="#f7faf4"/><path d="M37 33h27M16 33h10M16 49h10M16 65h10" stroke="#74949b" stroke-width="5" stroke-linecap="round"/><path d="M34 65l10-12 9 5 14-15m-10 0h10v10" stroke="#008874" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+<!-- SPDX-License-Identifier: MIT -->
+<rect width="96" height="96" rx="22" fill="#103444"/><rect x="22" y="18" width="57" height="63" rx="8" fill="#f7faf4"/><path d="M37 33h27M16 33h10M16 49h10M16 65h10" stroke="#74949b" stroke-width="5" stroke-linecap="round"/><path d="M34 65l10-12 9 5 14-15m-10 0h10v10" stroke="#008874" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>

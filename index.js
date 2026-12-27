@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import {dailyReplay} from './market.js'
 import {input} from './state.js'
 let registerEstimate,predict

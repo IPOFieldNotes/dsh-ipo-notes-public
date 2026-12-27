@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import {history,quantile as q} from './opening.js'
 const qs=a=>[.25,.5,.75].map(p=>q(a,p))
 export function peers(x,data=history){

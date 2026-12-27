@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Start one updater per host plugin lifecycle. DSH owns conversation storage.
 import { start } from './schedule.js'
 import { mkdir } from 'node:fs/promises'

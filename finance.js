@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import {input} from './state.js'
 const tables=input('financial',{})
 const filings=input('filings',{})

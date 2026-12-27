@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import {complete,describe,labels,shanghaiDay} from './facts.js'
 import {engine,localForecast} from './liveModel.js'
 import {pct} from './dynamic.js'

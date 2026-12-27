@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // The host supplies React and the session's read-only chat projection.
 window.__ModuleLoader__.load({id:'dsh-ipo-notes-public',factory:require=>{
  const {createElement:h,useState,useMemo,useRef,useSyncExternalStore}=require('react')

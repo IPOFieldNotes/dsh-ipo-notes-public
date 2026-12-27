@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import {prepare,forecasts,calibrate,pct} from './dynamic.js'
 export function engine(rows){
  const h=prepare(rows)

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import {sync} from './sync.js'
 import {load} from './state.js'
 

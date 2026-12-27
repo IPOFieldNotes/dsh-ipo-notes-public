@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import {quantile as q} from './opening.js'
 const log=x=>x>0?Math.log(x):NaN
 const y=x=>Math.log1p(x.gain/100)

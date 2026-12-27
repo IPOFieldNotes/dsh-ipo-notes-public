@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import {positive,complete,disagreement,shanghaiDay} from './facts.js'
 const origin='https://vip.stock.finance.sina.com.cn'
 const clean=s=>s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<[^>]*>|&nbsp;|\s/g,'').replace(/[，,](?=\d{3}(?:\D|$))/g,'').replaceAll('：',':')

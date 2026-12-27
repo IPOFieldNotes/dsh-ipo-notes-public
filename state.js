@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import {readFileSync} from 'node:fs'
 import {homedir} from 'node:os'
 import {resolve,join} from 'node:path'

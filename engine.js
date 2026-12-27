@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 export function compare(c,a={}){
   const value=p=>a.pressure?p.stress:p.net
   const match=(specified,actual)=>!specified||specified.join(',')===actual.join(',')

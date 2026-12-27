@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import {describe} from './facts.js'
 import {saveView} from './view.js'
 import {quantile} from './opening.js'

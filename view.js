@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import {mkdirSync,readFileSync,writeFileSync,existsSync} from 'node:fs'
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'

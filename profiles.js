@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import {input} from './state.js'
 const snapshot=input('m11',{profiles:{},stocks:[]})
 const profiles=Object.keys(snapshot.profiles)
