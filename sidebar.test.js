@@ -184,11 +184,49 @@ test('试算卡快捷股数、亏损及恢复初始价格和股数',()=>{
  const card=slots['conversation.chat.turnTail'].fn({turn:{turn:1,end:{}},useChat:f=>f({nodes})})
  const render=()=>renderNode(card)
  const click=name=>render().find(n=>n?.type==='button'&&flatten(n).includes(name)).props.onClick()
+ const checkColor=color=>{
+  const tree=render()
+  for(const key of ['strong','b'])assert(tree.some(n=>n?.type===key&&n.props?.style?.color===color))
+  assert.equal(tree.find(n=>n?.props?.type==='range').props.style.accentColor,color)
+ }
+ checkColor('#d11d32')
  assert(render().includes('+2,500.00'))
  click('1000 股')
  assert(render().includes('+5,000.00'))
  render().find(n=>n?.props?.type==='range').props.onChange({target:{value:'1800'}})
  assert(render().includes('-2,000.00'))
+ checkColor('#087842')
+ render().find(n=>n?.props?.type==='range').props.onChange({target:{value:'2000'}})
+ checkColor('#68717d')
+ assert(render().includes('0.00%'))
  click('恢复初始值')
  assert(render().includes('+2,500.00'))
+})
+
+test('首页展示离线小牛，图形与插件图标一致',()=>{
+ const img=client().home().find(n=>n?.props?.className==='ipo-art')
+ assert.equal(img.type,'img')
+ assert.match(img.props.src,/^data:image\/svg\+xml/)
+ const svg=decodeURIComponent(img.props.src.split(',')[1])
+ const icon=readFileSync(new URL('./icon.svg',import.meta.url),'utf8')
+ assert.equal(svg,icon.replace(/<rect .*\n/,'').replace(/<!--.*-->/,'').trim())
+})
+
+test('独立试算页以发行价为基准，涨红跌绿，持平和空值为灰',()=>{
+ const page=readFileSync(new URL('./price.html',import.meta.url),'utf8')
+ const elements={}
+ const el=id=>elements[id]??={style:{},validity:{valid:true}}
+ const price=el('price')
+ el('qty').valueAsNumber=500
+ const tiers=Array.from({length:5},()=>({setAttribute(){}}))
+ const script=page.split('<script>')[1].split('</script>')[0].replace('{{json}}',JSON.stringify({
+  cuts:[10,15,25,30],levels:['a','b','c','d','e'],issue:20,initial:20,mid:20
+ }))
+ runInNewContext(script,{document:{getElementById:el,querySelectorAll:s=>s==='.tier'?tiers:[]},getComputedStyle:()=>({color:'inherit'})})
+ for(const [v,expected] of [[21,'up'],[19,'down'],[20,'flat'],[NaN,'flat']]){
+  price.valueAsNumber=v
+  price.oninput()
+  for(const id of ['profit','gain'])assert.equal(el(id).className,expected)
+ }
+ assert(page.includes('.up{color:#d11d32}.down{color:#087842}'))
 })

@@ -1,6 +1,6 @@
 {
   "name": "dsh-ipo-notes-public",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "type": "module",
   "description": "打新笔记 · 跟踪沪深新股申购、缴款和上市安排，结合历史样本估算首日开盘区间，按中签股数试算盈亏。",
   "keywords": [

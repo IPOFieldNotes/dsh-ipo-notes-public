@@ -13,7 +13,10 @@ export function saveView(d){
   issue:fmt(stocks[0].issue),mid:fmt(mid),low:fmt(low),high:fmt(high),initial:fmt(initial),note:escape(d.note),
   method:d.model?'模型开盘参考区间':'历史开盘参考区间',
   levels:levels.map((l,i)=>`<button class="tier" data-i="${i}" ${ranges[i]==='无独立区间'?'disabled':''}><b>${l}</b><span>${ranges[i]}</span></button>`).join(''),
-  rows:stocks.map((r,i)=>`<tr><th scope="row">${escape(r.name)} <em>${i?'实际':'预估'}</em><small>${escape(r.stock?.slice(0,6)||'')}${i?' · '+escape(r.date):''}</small></th><td>${fmt(r.issue)}</td><td>${fmt(r.open)}</td><td class="${r.gain<0?'down':'up'}">${r.gain>0?'+':''}${fmt(r.gain)}%<i style="width:${100*Math.abs(r.gain)/peak}%"></i></td><td><button class="copy" data-v="${fmt(stocks[0].issue*(1+r.gain/100))}">${fmt(stocks[0].issue*(1+r.gain/100))} ↗</button></td></tr>`).join(''),
+  rows:stocks.map((r,i)=>{
+   const direction=r.gain<0?'down':r.gain>0?'up':'flat'
+   return `<tr><th scope="row">${escape(r.name)} <em>${i?'实际':'预估'}</em><small>${escape(r.stock?.slice(0,6)||'')}${i?' · '+escape(r.date):''}</small></th><td>${fmt(r.issue)}</td><td class="${direction}">${fmt(r.open)}</td><td class="${direction}">${r.gain>0?'+':''}${fmt(r.gain)}%<i style="width:${100*Math.abs(r.gain)/peak}%"></i></td><td><button class="copy ${direction}" data-v="${fmt(stocks[0].issue*(1+r.gain/100))}">${fmt(stocks[0].issue*(1+r.gain/100))}</button></td></tr>`
+  }).join(''),
   json:JSON.stringify({cuts:d.cuts,levels,issue:stocks[0].issue,initial,mid}).replaceAll('<','\\u003c')
  }
  const html=readFileSync(new URL('./price.html',import.meta.url),'utf8').replace(/{{(\w+)}}/g,(_,key)=>slots[key])

@@ -2,7 +2,8 @@
 // The host supplies React and the session's read-only chat projection.
 window.__ModuleLoader__.load({id:'dsh-ipo-notes-public',factory:require=>{
  const {createElement:h,useState,useMemo,useRef,useSyncExternalStore}=require('react')
- const tones=['#138566','#288777','#487ac4','#bf7a19','#d05446']
+ // Compare with the issue price, independently of historical valuation tiers.
+ const trend=delta=>delta>0?'#d11d32':delta<0?'#087842':'#68717d'
  const money=n=>(n/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
  const cents=n=>Math.round(Number(n)*100)
  function parse(text){
@@ -52,32 +53,32 @@ window.__ModuleLoader__.load({id:'dsh-ipo-notes-public',factory:require=>{
   const max=Math.max(d.mid,d.initial,d.issue,Math.ceil(d.cuts[3]*1.25),...d.rows.map(r=>r.value),100)
   const change=c=>setPrice((Math.max(1,c)/100).toFixed(2))
   const sign=v>d.issue?'+':''
-  const ink=v>d.issue?'#d05446':v<d.issue?'#138566':'inherit'
+  const ink=trend(ok?v-d.issue:0)
   const cell={textAlign:'right',padding:'8px 6px',whiteSpace:'nowrap',borderBottom:line}
   return h('section',{'aria-label':d.name+'开盘试算',className:'ipo-notes-trial',style:{border:line,borderRadius:16,padding:16,margin:'12px 0',fontSize:13,lineHeight:1.55,fontVariantNumeric:'tabular-nums',minWidth:0,maxWidth:'100%',boxSizing:'border-box'}},
    h('div',{style:flex},h('strong',{style:{fontSize:16}},d.name+' · 开盘试算'),h('button',{style:action,onClick:()=>change(d.mid)},'回到预估价 '+money(d.mid)+' 元')),
    h('div',{style:{...small,margin:'4px 0 14px'}},'发行价 '+money(d.issue)+' 元　开盘参考区间 '+d.range+' 元'),
    h('div',{style:{...flex,borderRadius:12,background:'color-mix(in srgb,currentColor 5%,transparent)',padding:'12px 14px',marginBottom:14},'aria-live':'polite'},
     h('div',null,h('div',{style:small},'未扣费盈亏（元）'),
-     h('strong',{style:{color:ink,fontSize:23}},!ok?'—':valid?sign+money((v-d.issue)*n):'请核对股数')),
+     h('strong',{style:{color:valid?ink:trend(0),fontSize:23}},!ok?'—':valid?sign+money((v-d.issue)*n):'请核对股数')),
     h('div',null,h('div',{style:small},'较发行价'),
      h('b',{style:{color:ink,fontSize:17}},ok?sign+((v/d.issue-1)*100).toFixed(2)+'%':'—')),
     h('div',null,h('div',{style:small},'历史涨幅分档'),
      h('strong',null,ok?d.tiers[level][0]:'请输入有效价格'))),
    h('div',{style:flex},h('label',null,'价格（元） ',h('input',{style:field,type:'number',min:.01,max:1000000,step:.01,value:price,onChange:e=>setPrice(e.target.value)})),
    h('label',null,'股数 ',h('input',{style:field,type:'number',min:1,max:1e8,step:1,value:qty,onChange:e=>setQty(e.target.value)}))),
-   h('input',{'aria-label':'拖动试算价',type:'range',min:1,max,step:1,value:ok?Math.min(max,v):1,onChange:e=>change(+e.target.value),style:{width:'100%',margin:'15px 0',accentColor:'#168674',cursor:'pointer'}}),
+   h('input',{'aria-label':'拖动试算价',type:'range',min:1,max,step:1,value:ok?Math.min(max,v):1,onChange:e=>change(+e.target.value),style:{width:'100%',margin:'15px 0',accentColor:ink,cursor:'pointer'}}),
    h('div',{style:{...flex,justifyContent:'flex-start'}},
     h('span',{style:small},'快捷股数'),
     [100,500,1000].map(q=>h('button',{key:q,type:'button',style:{...action,
-     background:valid&&q===n?'color-mix(in srgb,#168674 14%,transparent)':'transparent'},
+     background:valid&&q===n?'color-mix(in srgb,#d11d32 14%,transparent)':'transparent'},
      'aria-pressed':valid&&q===n,onClick:()=>setQty(String(q))},q+' 股')),
     h('button',{type:'button',style:{...action,marginLeft:'auto'},onClick:()=>{change(d.initial);setQty(String(d.shares))}},'恢复初始值')),
    h('div',{style:{...small,marginTop:14}},'点击档位试算（元） · '+(d.scope||'按开盘涨幅对照')),
    h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(95px,1fr))',gap:5,marginTop:6}},d.tiers.map(([title,range],i)=>
-    h('button',{key:title,style:{...action,padding:'7px 2px',border:'1px solid '+tones[i]+(level===i?'':'44'),background:tones[i]+(level===i?'24':'09')},'aria-pressed':level===i,onClick:()=>change(i?d.cuts[i-1]:d.cuts[0]-1)},h('b',null,(level===i?'✓ ':'')+title),h('div',{style:{fontSize:11}},range)))),
+    h('button',{key:title,style:{...action,padding:'7px 2px',border:level===i?'1px solid currentColor':line,background:level===i?'color-mix(in srgb,currentColor 10%,transparent)':'transparent'},'aria-pressed':level===i,onClick:()=>change(i?d.cuts[i-1]:d.cuts[0]-1)},h('b',null,(level===i?'✓ ':'')+title),h('div',{style:{fontSize:11}},range)))),
    d.rows.length>1&&h('details',{style:{overflowX:'auto',marginTop:14}},h('summary',{style:{cursor:'pointer'}},'对比历史新股（'+(d.rows.length-1)+' 只）'),h('table',{style:{width:'100%',borderCollapse:'collapse',fontSize:12}},h('thead',null,h('tr',null,['首日对比','发行价','开盘价','涨跌幅','按此涨幅试算'].map((s,i)=>h('th',{key:s,style:{...cell,textAlign:i?'right':'left'}},s)))),
-    h('tbody',null,d.rows.map((r,i)=>h('tr',{key:r.name,style:{fontWeight:i?400:650}},h('td',{style:{...cell,textAlign:'left'},title:r.date},r.name),...[r.base,r.open,r.gain+'%'].map((s,j)=>h('td',{key:j,style:cell},s)),h('td',{style:cell},h('button',{style:action,onClick:()=>change(r.value)},money(r.value)+' 元'))))))),
+    h('tbody',null,d.rows.map((r,i)=>h('tr',{key:r.name,style:{fontWeight:i?400:650}},h('td',{style:{...cell,textAlign:'left'},title:r.date},r.name),...[r.base,r.open,r.gain+'%'].map((s,j)=>h('td',{key:j,style:j?{...cell,color:trend(Number(r.gain))}:cell},s)),h('td',{style:cell},h('button',{style:{...action,color:trend(r.value-d.issue)},onClick:()=>change(r.value)},money(r.value)+' 元'))))))),
    d.facts&&h('details',{style:{marginTop:10}},h('summary',{style:{cursor:'pointer'}},'发行指标'),h('div',{style:small},d.facts)),
    h('div',{style:{...small,marginTop:8}},'仅在本条消息内试算。高低估按历史涨幅划分，与模型预测区间分开。'))
  }
@@ -92,7 +93,7 @@ window.__ModuleLoader__.load({id:'dsh-ipo-notes-public',factory:require=>{
 
  const intro='跟踪沪深新股发行进度，参考同类新股的历史表现，估算上市首日开盘区间。'
  const muted={fontSize:13,lineHeight:1.6,color:'var(--dsw-alias-label-secondary, #667580)'}
- const brand='var(--dsw-alias-brand-primary, #087769)'
+ const brand='#c51931'
  const border='1px solid var(--dsw-alias-border-l1, #8796a444)'
  const paths={
   estimate:'M3 19h18M4 15l5-6 4 3 7-8m-6 0h6v6',
@@ -101,12 +102,12 @@ window.__ModuleLoader__.load({id:'dsh-ipo-notes-public',factory:require=>{
   chat:'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 3v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2M8 9h8m-8 4h5',
   book:'M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M2 8h4m-4 7h4m3-1 3-4 2 2 3-5'
  }
- function glyph(name,size=18){
-   return h('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',
+ function glyph(name,size=18,stroke='currentColor'){
+   return h('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke,
      strokeWidth:1.7,strokeLinecap:'round',strokeLinejoin:'round',style:{flexShrink:0},'aria-hidden':true},
      h('path',{d:paths[name]}))
  }
- function PanelGlyph({size=16}){return glyph('book',size)}
+ function PanelGlyph({size=16}){return glyph('book',size,brand)}
  const css=`
  .ipo-notes-home{height:100%;min-height:0;width:100%;overflow:auto;container-type:inline-size;color:var(--dsw-alias-label-primary,inherit);background:var(--dsw-alias-bg-base,transparent)}
  .ipo-notes-home *{box-sizing:border-box}
@@ -115,16 +116,16 @@ window.__ModuleLoader__.load({id:'dsh-ipo-notes-public',factory:require=>{
  .ipo-notes-home button{cursor:pointer}
  .ipo-notes-home button:disabled{cursor:wait;opacity:.65}
  .ipo-notes-home :is(input,button):focus-visible,.ipo-notes-trial button:focus-visible{outline:2px solid ${brand};outline-offset:2px}
- .ipo-notes-home .ipo-hero{position:relative;overflow:hidden;color:#f4fcfa;background:linear-gradient(115deg,#102e3a,#10554f);border-radius:20px;padding:clamp(20px,4cqw,34px)}
- .ipo-hero .ipo-kicker{display:flex;gap:9px;align-items:center;color:#9de0cb;font-size:11px;font-weight:650;letter-spacing:2px}
+ .ipo-notes-home .ipo-hero{position:relative;overflow:hidden;color:#fff9ea;background:radial-gradient(ellipse at 85% 65%,#ef4633,transparent 57%),linear-gradient(115deg,#780923,#be1228 70%,#e72b2a);border-radius:20px;padding:clamp(20px,4cqw,34px)}
+ .ipo-hero .ipo-kicker{display:flex;gap:9px;align-items:center;color:#ffdb9b;font-size:11px;font-weight:650;letter-spacing:2px}
  .ipo-hero h1{font-size:clamp(26px,4cqw,34px);font-weight:650;color:inherit;letter-spacing:1px;margin:12px 0 8px;line-height:1.25}
- .ipo-hero p{max-width:74%;line-height:1.8;font-size:14px;margin:0;color:#d5e7e7}
- .ipo-hero .ipo-art{position:absolute;right:0;top:12px;width:26%;height:66%;pointer-events:none}
+ .ipo-hero p{max-width:74%;line-height:1.8;font-size:14px;margin:0;color:#ffeae0}
+ .ipo-hero .ipo-art{position:absolute;right:4%;bottom:100px;width:24%;max-width:170px;height:calc(100% - 110px);pointer-events:none;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 6px 6px #64051940)}
  .ipo-hero form{display:flex;align-items:center;gap:8px;background:#fff;color:#183443;border-radius:12px;padding:6px;margin-top:23px;font-size:14px}
  .ipo-hero form input{padding:9px 8px;flex:1;color:#12353f;border-radius:7px}
  .ipo-hero form input::placeholder{color:#647781}
- .ipo-hero form button{display:flex;align-items:center;gap:8px;background:#076d60;color:white;border-radius:8px;padding:10px 15px;font-weight:600}
- .ipo-hero form button:hover{background:#05594f}
+ .ipo-hero form button{display:flex;align-items:center;gap:8px;background:#bc142a;color:white;border-radius:8px;padding:10px 15px;font-weight:600}
+ .ipo-hero form button:hover{background:#941028}
  .ipo-notes-home h2{color:inherit;font-size:17px;line-height:1.5;font-weight:650;margin:0}
  .ipo-notes-home .ipo-section{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:26px 0 12px}
  .ipo-notes-home .ipo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -133,20 +134,45 @@ window.__ModuleLoader__.load({id:'dsh-ipo-notes-public',factory:require=>{
  .ipo-task .ipo-glyph{width:42px;height:42px;flex:none;border-radius:12px;background:var(--tile);color:var(--ink);display:grid;place-items:center}
  .ipo-notes-home .ipo-row{padding:13px 6px;border:0;border-bottom:${border};border-radius:0;background:transparent;font-size:14px}
  .ipo-notes-home .ipo-filter{border:${border};padding:7px 10px;border-radius:9px;font-size:13px;width:180px;max-width:100%}
- @container(max-width:630px){.ipo-notes-home .ipo-grid{grid-template-columns:1fr}.ipo-hero .ipo-art{display:none}.ipo-hero p{max-width:none}.ipo-notes-home .ipo-task{padding:14px}.ipo-notes-home .ipo-row{gap:8px}}
- @container(max-width:410px){.ipo-hero form button{padding:10px}.ipo-hero form button svg,.ipo-notes-home .ipo-row>svg{display:none}.ipo-notes-home .ipo-filter{width:138px}.ipo-hero form{font-size:13px}.ipo-hero p{font-size:13px}}
+ @container(max-width:630px){.ipo-notes-home .ipo-grid{grid-template-columns:1fr}.ipo-hero .ipo-art{right:14px;top:10px;width:88px;height:88px}.ipo-hero p{max-width:none;margin-top:22px}.ipo-hero .ipo-kicker{letter-spacing:1px;font-size:10px}.ipo-notes-home .ipo-task{padding:14px}.ipo-notes-home .ipo-row{gap:8px}}
+ @container(max-width:410px){.ipo-hero .ipo-art{width:65px;height:65px;top:16px}.ipo-hero .ipo-kicker svg{display:none}.ipo-hero form button{flex-shrink:0;padding:10px}.ipo-hero form button svg,.ipo-notes-home .ipo-row>svg{display:none}.ipo-notes-home .ipo-filter{width:138px}.ipo-hero form{font-size:13px}.ipo-hero p{font-size:13px}}
  `
+ // Inline the icon artwork so the isolated plugin panel works offline.
+ const bull='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+
+<circle cx="100" cy="111" r="84" fill="#ffe1ac"/>
+<g stroke-linejoin="round" stroke-linecap="round">
+<path fill="#a40d27" d="M46 174Q54 123 100 123Q146 123 154 174Q100 216 46 174"/>
+<path fill="#ff4934" d="M52 175Q62 130 100 130Q135 130 148 175Q100 208 52 175"/>
+<path stroke="#8c1722" stroke-width="4" fill="#ffb932" d="M56 136Q98 151 144 136L143 149Q101 169 57 149Z"/>
+<circle cx="100" cy="166" r="14" fill="#ffcb43" stroke="#891426" stroke-width="4"/>
+<path stroke="#92341d" stroke-width="4" d="M94 169h12m-6 0v8"/>
+<path stroke="#fff5ac" stroke-width="4" d="M94 162l3-3"/>
+<g fill="#eb3029" stroke="#8c1422" stroke-width="4">
+<path d="M56 69Q33 50 8 70Q18 104 49 91M144 69Q167 50 192 70Q182 104 151 91"/>
+</g>
+<path fill="#ff9479" d="M46 75Q36 66 20 74Q29 87 45 85M154 75Q164 66 180 74Q171 87 155 85"/>
+<path fill="#ffba39" stroke="#811326" stroke-width="4" d="M69 45Q40 47 35 18Q31 10 27 21Q16 62 54 69ZM131 45Q160 47 165 18Q169 10 173 21Q184 62 146 69Z"/>
+<path fill="#fff1ba" d="M32 21Q37 44 57 49L49 56Q29 52 32 21M168 21Q163 44 143 49L151 56Q171 52 168 21"/>
+<path fill="#dc1927" stroke="#811326" stroke-width="4" d="M36 88Q38 33 100 33Q162 33 164 88Q177 141 100 145Q23 141 36 88Z"/>
+<path fill="#ff4131" d="M40 91Q41 35 100 36Q159 35 160 91Q160 123 100 126Q40 123 40 91"/>
+<path fill="#ff4932" stroke="#961628" stroke-width="4" d="M76 37Q66 25 80 15Q83 25 99 22Q127 15 130 42Q120 34 108 38Q95 45 83 37"/>
+<path fill="none" stroke="#ff9c69" stroke-width="5" d="M88 30Q109 25 115 29M50 68Q53 56 65 51"/>
+<path fill="none" stroke="#681522" stroke-width="5" d="M61 70q5-5 11-2m56 0q6-3 11 2"/>
+<g fill="#39141c">
+<ellipse cx="69" cy="89" rx="9" ry="12"/><ellipse cx="131" cy="89" rx="9" ry="12"/>
+</g>
+<g fill="white"><circle cx="66" cy="85" r="3.6"/><circle cx="128" cy="85" r="3.6"/></g>
+<path fill="none" stroke="#ff907d" stroke-width="9" d="M49 105h9m84 0h9"/>
+<path fill="#ffad83" stroke="#9d1824" stroke-width="4" d="M55 122Q55 100 80 99Q100 103 120 99Q145 100 145 122Q145 148 100 148Q55 148 55 122Z"/>
+<path fill="#ffdbb3" d="M58 121Q58 102 80 102Q100 106 120 102Q142 102 142 121Q139 140 100 140Q61 140 58 121"/>
+<path fill="none" stroke="#79212a" stroke-width="7" d="M79 115l2 4m40-4-2 4"/>
+<path fill="none" stroke="#79212a" stroke-width="4" d="M89 129q11 12 22 0"/>
+</g></svg>`)
  function coverArt(){
-   return h('svg',{className:'ipo-art',viewBox:'0 0 200 160',fill:'none','aria-hidden':true},
-    [30,65,100,135].map(y=>h('path',{key:y,d:'M5 '+y+'H200',stroke:'#9de0cb',opacity:.14,strokeDasharray:'3 5'})),
-    [111,97,110,88,68,79,53,38].map((y,i)=>{
-      const color=[2,5].includes(i)?'#efbc82':'#79d5ba'
-      return h('g',{key:i,transform:'translate('+(18+23*i)+' '+y+')',opacity:.38+i*.07},
-       h('path',{d:'M0 -22V22',stroke:color,strokeWidth:1.6}),
-       h('rect',{x:-5,y:-12,width:10,height:24,rx:2,fill:color}))
-    }))
+   return h('img',{className:'ipo-art',src:bull,alt:'','aria-hidden':true,draggable:false})
  }
- const tiles=[['#e1f4ee','#086b59'],['#e7efff','#305dac']]
+ const tiles=[['#ffe6e6','#bf142b'],['#fff0dc','#a74c10']]
  const normalize = path => path?.replace(/\\/g, '/').replace(/\/+$/, '')
  const findWorkspace = (snapshot, path) => path && snapshot?.items?.find(item => normalize(item.path) === path)
 

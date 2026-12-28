@@ -17,7 +17,7 @@
 
 ## 从 GitHub 安装
 
-打新笔记 **v0.6.1** 适配 DeepSeek Harness `0.4.0-rc.1`，兼容范围为 `^0.4.0-rc.1`。
+打新笔记 **v0.6.2** 适配 DeepSeek Harness `0.4.0-rc.1`，兼容范围为 `^0.4.0-rc.1`。
 
 > 如果仍在使用 DSH `0.3.x`，请[下载打新笔记 v0.6.0（ZIP）](https://github.com/IPOFieldNotes/dsh-ipo-notes-public/archive/71c2fd8fabb8e6b0bfcde408395c34432d3f0486.zip)，解压后从本地目录安装。下方仓库地址用于安装新版。
 
