@@ -17,6 +17,10 @@
 
 ## 从 GitHub 安装
 
+打新笔记 **v0.6.1** 适配 DeepSeek Harness `0.4.0-rc.1`，兼容范围为 `^0.4.0-rc.1`。
+
+> 如果仍在使用 DSH `0.3.x`，请[下载打新笔记 v0.6.0（ZIP）](https://github.com/IPOFieldNotes/dsh-ipo-notes-public/archive/71c2fd8fabb8e6b0bfcde408395c34432d3f0486.zip)，解压后从本地目录安装。下方仓库地址用于安装新版。
+
 在 DeepSeek Harness 的「插件 → 添加插件」中粘贴下方仓库地址，核对包名为 `dsh-ipo-notes-public` 后安装并启用。完全退出并重新打开客户端。
 
 ```text
@@ -67,7 +71,7 @@ https://github.com/IPOFieldNotes/dsh-ipo-notes-public
 
 ## 本地验证
 
-使用 Node.js 22 或更高版本执行 `npm test`。测试使用临时目录、虚构样本和随包快照，不读取个人配置。
+使用 Node.js 22 或更高版本执行 `npm test`。测试使用临时目录、虚构样本和随包快照，不读取个人配置。运行宿主需为 DSH `0.4.0-rc.1` 或同一 `0.4.x` 兼容版本。
 
 ## 许可与贡献
 
