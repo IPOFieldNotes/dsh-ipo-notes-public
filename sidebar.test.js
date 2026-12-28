@@ -9,7 +9,7 @@ const dir=mkdtempSync(join(tmpdir(),'ipo-chat-'))
 process.env.IPO_NOTES_STATE_DIR=dir
 test.after(()=>rmSync(dir,{recursive:true,force:true}))
 function flatten(n){return n?.children?[n,...n.children.flatMap(flatten)]:[n]}
-const path='/home/test/Documents/打新笔记（公开版）'
+const path='/home/test/Documents/打新笔记'
 function client(service, overrides={}){
  const services={
   uiWorkspace:service, remote:{$host:{home:'/home/test/'}},
@@ -41,7 +41,7 @@ function client(service, overrides={}){
  })
  function renderNode(node){i=0;return flatten(node.type(node.props))}
  const home=()=>renderNode(slots.main.fn())
- const buttons=()=>home().filter(n=>n?.type==='button')
+ const buttons=()=>home().filter(n=>n?.type==='button'&&n.props.type!=='submit')
  return {slots,renderNode,home,buttons,dirty:()=>dirty,unmount:()=>stops.forEach(stop=>stop())}
 }
 
@@ -50,7 +50,7 @@ test('侧栏与主页关联，保留回答试算卡',()=>{
  assert(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-sidebar'))
  const {slots}=client()
  const side=slots['sidebar.panellist']
- assert.equal(side.meta.label(),'打新笔记（公开版）')
+ assert.equal(side.meta.label(),'打新笔记')
  assert.equal(side.meta.id,'ipo-notes-public-home')
  assert.equal(slots.main.meta.key,side.meta.id)
  assert.equal(slots['conversation.chat.turnTail'].meta.id,'dsh-ipo-notes-public/price')
@@ -58,11 +58,11 @@ test('侧栏与主页关联，保留回答试算卡',()=>{
  assert.equal(icon.type(icon.props).props.width,18)
 })
 
-test('四个任务各预填一次，只追加草稿',async()=>{
+test('仅展示两个主要任务，各预填一次，只追加草稿',async()=>{
  const calls=[]
  const {buttons}=client({startSession:(...args)=>calls.push(args)})
- const tasks=[['开盘估算','开盘参考价'],['新股日历','未来七天'],['卖出复盘','持股数量'],['五档对照','五档历史']]
- assert.equal(buttons().length,4)
+ const tasks=[['开盘估算','开盘参考价'],['新股日历','未来七天']]
+ assert.equal(buttons().length,2)
  assert.equal(calls.length,0)
  for(const [i,[label,keyword]] of tasks.entries()){
   const button=buttons()[i]
@@ -102,7 +102,7 @@ test('宿主启动时可重复准备专用目录',async()=>{
  execFileSync(process.execPath,['--input-type=module','-e',
   "import {apply} from './host.js'; await apply(); await apply()"],
   {cwd:new URL('.',import.meta.url),env:{...process.env,HOME:home,USERPROFILE:home}})
- assert(existsSync(join(home,'Documents','打新笔记（公开版）')))
+ assert(existsSync(join(home,'Documents','打新笔记')))
 })
 
 function store(snapshot){
@@ -125,10 +125,10 @@ test('只显示专用目录最近八条主对话，复用工作区，继续对�
  const calls=[]
  const ui=client({openSession:id=>calls.push(['open',id]),startSession:id=>calls.push(['start',id])},
   {workspaces:{list:workspaces},sessions:{list:sessions}})
- const titles=()=>ui.buttons().slice(4).map(b=>b.props.title)
+ const titles=()=>ui.buttons().slice(2).map(b=>b.props.title)
  assert.deepEqual(titles(),['最新会话','记录7','记录6','记录5','记录4','记录3','记录2','记录1'])
  assert.equal(calls.length,0)
- await ui.buttons()[4].props.onClick()
+ await ui.buttons()[2].props.onClick()
  await ui.buttons()[0].props.onClick()
  assert.deepEqual(calls,[['open','s8'],['start','existing']])
  sessions.update({byId:{...byId,s8:undefined}})
@@ -150,4 +150,45 @@ test('无法建立专用工作区时不回落到其他项目',async()=>{
   assert(!called)
   assert(ui.home().some(n=>n?.props?.role==='alert'))
  }
+})
+
+test('输入股票后选择任务带入上下文，回车仅预填草稿',async()=>{
+ const calls=[]
+ const ui=client({startSession:(id,opts)=>calls.push(opts)})
+ const input=ui.home().find(n=>n?.props?.['aria-label']==='股票名称、代码或问题')
+ input.props.onChange({target:{value:'  宇隆科技，500股 '}})
+ await ui.buttons()[0].props.onClick()
+ assert.match(calls[0].prompt,/^宇隆科技，500股\n请估算/)
+ await ui.home().find(n=>n?.type==='form').props.onSubmit({preventDefault(){}})
+ assert.equal(calls[1].prompt,'宇隆科技，500股')
+ assert.equal(calls[1].whenDraftExists,'append')
+})
+test('沿用旧目录，搜索八条以外的历史记录',async()=>{
+ const ids=Array.from({length:12},(_,i)=>String(i))
+ const byId=Object.fromEntries(ids.map((id,i)=>[id,{title:'研报'+id,updatedAt:i}]))
+ const calls=[]
+ const ui=client({startSession:id=>calls.push(id)},{
+  workspaces:{list:store({items:[{workspaceId:'legacy',path:path+'（公开版）',sessionIds:ids}]})},
+  sessions:{list:store({byId})}
+ })
+ ui.home().find(n=>n?.props?.['aria-label']==='搜索历史对话').props.onChange({target:{value:'研报0'}})
+ assert.deepEqual(ui.buttons().slice(2).map(b=>b.props.title),['研报0'])
+ await ui.buttons()[0].props.onClick()
+ assert.deepEqual(calls,['legacy'])
+})
+test('试算卡快捷股数、亏损及恢复初始价格和股数',()=>{
+ const {slots,renderNode}=client()
+ const text='**示例首日开盘参考价约 30.00 元**，参考区间 25.00～35.00 元（发行价 20.00 元）。\n试算 500 股\n若开盘 25.00 元\n**历史开盘价格分档（元）** · 20 只\n- 明显低估 低于 10\n- 相对低估 10～15\n- 合理 15～25\n- 相对高估 25～35\n- 明显高估 35 及以上'
+ const root={call:{name:'ipo_public_open_estimate'},content:[{type:'text',text}]}
+ const nodes=new Map([[1,{kind:'tool-call',location:{turn:{turn:1}},data:{root}}]])
+ const card=slots['conversation.chat.turnTail'].fn({turn:{turn:1,end:{}},useChat:f=>f({nodes})})
+ const render=()=>renderNode(card)
+ const click=name=>render().find(n=>n?.type==='button'&&flatten(n).includes(name)).props.onClick()
+ assert(render().includes('+2,500.00'))
+ click('1000 股')
+ assert(render().includes('+5,000.00'))
+ render().find(n=>n?.props?.type==='range').props.onChange({target:{value:'1800'}})
+ assert(render().includes('-2,000.00'))
+ click('恢复初始值')
+ assert(render().includes('+2,500.00'))
 })

@@ -49,25 +49,34 @@ window.__ModuleLoader__.load({id:'dsh-ipo-notes-public',factory:require=>{
   const ok=/^\d+(?:\.\d{0,2})?$/.test(price)&&v>0&&v<=1e8
   const valid=/^\d+$/.test(qty)&&n>=1&&n<=1e8&&Number.isSafeInteger((v-d.issue)*n)
   const level=ok?d.cuts.filter(c=>v>=c).length:-1
-  const max=Math.max(d.mid,d.initial,Math.ceil(d.cuts[3]*1.25),...d.rows.map(r=>r.value),100)
+  const max=Math.max(d.mid,d.initial,d.issue,Math.ceil(d.cuts[3]*1.25),...d.rows.map(r=>r.value),100)
   const change=c=>setPrice((Math.max(1,c)/100).toFixed(2))
   const sign=v>d.issue?'+':''
   const ink=v>d.issue?'#d05446':v<d.issue?'#138566':'inherit'
   const cell={textAlign:'right',padding:'8px 6px',whiteSpace:'nowrap',borderBottom:line}
-  return h('section',{'aria-label':d.name+'开盘试算',style:{border:line,borderRadius:16,padding:16,margin:'12px 0',fontSize:13,lineHeight:1.55,fontVariantNumeric:'tabular-nums',minWidth:0,maxWidth:'100%',boxSizing:'border-box'}},
+  return h('section',{'aria-label':d.name+'开盘试算',className:'ipo-notes-trial',style:{border:line,borderRadius:16,padding:16,margin:'12px 0',fontSize:13,lineHeight:1.55,fontVariantNumeric:'tabular-nums',minWidth:0,maxWidth:'100%',boxSizing:'border-box'}},
    h('div',{style:flex},h('strong',{style:{fontSize:16}},d.name+' · 开盘试算'),h('button',{style:action,onClick:()=>change(d.mid)},'回到预估价 '+money(d.mid)+' 元')),
-   h('div',{style:{...small,margin:'4px 0 14px'}},'发行价 '+money(d.issue)+' 元　参考区间 '+d.range+' 元'),
+   h('div',{style:{...small,margin:'4px 0 14px'}},'发行价 '+money(d.issue)+' 元　开盘参考区间 '+d.range+' 元'),
+   h('div',{style:{...flex,borderRadius:12,background:'color-mix(in srgb,currentColor 5%,transparent)',padding:'12px 14px',marginBottom:14},'aria-live':'polite'},
+    h('div',null,h('div',{style:small},'未扣费盈亏（元）'),
+     h('strong',{style:{color:ink,fontSize:23}},!ok?'—':valid?sign+money((v-d.issue)*n):'请核对股数')),
+    h('div',null,h('div',{style:small},'较发行价'),
+     h('b',{style:{color:ink,fontSize:17}},ok?sign+((v/d.issue-1)*100).toFixed(2)+'%':'—')),
+    h('div',null,h('div',{style:small},'历史涨幅分档'),
+     h('strong',null,ok?d.tiers[level][0]:'请输入有效价格'))),
    h('div',{style:flex},h('label',null,'价格（元） ',h('input',{style:field,type:'number',min:.01,max:1000000,step:.01,value:price,onChange:e=>setPrice(e.target.value)})),
    h('label',null,'股数 ',h('input',{style:field,type:'number',min:1,max:1e8,step:1,value:qty,onChange:e=>setQty(e.target.value)}))),
    h('input',{'aria-label':'拖动试算价',type:'range',min:1,max,step:1,value:ok?Math.min(max,v):1,onChange:e=>change(+e.target.value),style:{width:'100%',margin:'15px 0',accentColor:'#168674',cursor:'pointer'}}),
-   h('div',{style:{...flex,borderRadius:10,background:'color-mix(in srgb,currentColor 5%,transparent)',padding:'10px 12px'},'aria-live':'polite'},
-    h('strong',null,ok?d.tiers[level][0]:'请输入有效价格'),
-    h('span',null,'较发行价 ',h('b',{style:{color:ink}},ok?sign+((v/d.issue-1)*100).toFixed(2)+'%':'—')),
-    h('span',null,'未扣费盈亏 ',h('b',{style:{color:ink,fontSize:17}},!ok?'—':valid?sign+money((v-d.issue)*n)+' 元':'请核对股数'))),
-   h('div',{style:{...small,marginTop:14}},'历史分档（元） · '+(d.scope||'按开盘涨幅对照')),
+   h('div',{style:{...flex,justifyContent:'flex-start'}},
+    h('span',{style:small},'快捷股数'),
+    [100,500,1000].map(q=>h('button',{key:q,type:'button',style:{...action,
+     background:valid&&q===n?'color-mix(in srgb,#168674 14%,transparent)':'transparent'},
+     'aria-pressed':valid&&q===n,onClick:()=>setQty(String(q))},q+' 股')),
+    h('button',{type:'button',style:{...action,marginLeft:'auto'},onClick:()=>{change(d.initial);setQty(String(d.shares))}},'恢复初始值')),
+   h('div',{style:{...small,marginTop:14}},'点击档位试算（元） · '+(d.scope||'按开盘涨幅对照')),
    h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(95px,1fr))',gap:5,marginTop:6}},d.tiers.map(([title,range],i)=>
     h('button',{key:title,style:{...action,padding:'7px 2px',border:'1px solid '+tones[i]+(level===i?'':'44'),background:tones[i]+(level===i?'24':'09')},'aria-pressed':level===i,onClick:()=>change(i?d.cuts[i-1]:d.cuts[0]-1)},h('b',null,(level===i?'✓ ':'')+title),h('div',{style:{fontSize:11}},range)))),
-   d.rows.length>1&&h('div',{style:{overflowX:'auto',marginTop:14}},h('table',{style:{width:'100%',borderCollapse:'collapse',fontSize:12}},h('thead',null,h('tr',null,['首日对比','发行价','开盘价','涨跌幅','按此涨幅试算'].map((s,i)=>h('th',{key:s,style:{...cell,textAlign:i?'right':'left'}},s)))),
+   d.rows.length>1&&h('details',{style:{overflowX:'auto',marginTop:14}},h('summary',{style:{cursor:'pointer'}},'对比历史新股（'+(d.rows.length-1)+' 只）'),h('table',{style:{width:'100%',borderCollapse:'collapse',fontSize:12}},h('thead',null,h('tr',null,['首日对比','发行价','开盘价','涨跌幅','按此涨幅试算'].map((s,i)=>h('th',{key:s,style:{...cell,textAlign:i?'right':'left'}},s)))),
     h('tbody',null,d.rows.map((r,i)=>h('tr',{key:r.name,style:{fontWeight:i?400:650}},h('td',{style:{...cell,textAlign:'left'},title:r.date},r.name),...[r.base,r.open,r.gain+'%'].map((s,j)=>h('td',{key:j,style:cell},s)),h('td',{style:cell},h('button',{style:action,onClick:()=>change(r.value)},money(r.value)+' 元'))))))),
    d.facts&&h('details',{style:{marginTop:10}},h('summary',{style:{cursor:'pointer'}},'发行指标'),h('div',{style:small},d.facts)),
    h('div',{style:{...small,marginTop:8}},'仅在本条消息内试算。高低估按历史涨幅划分，与模型预测区间分开。'))
@@ -75,43 +84,69 @@ window.__ModuleLoader__.load({id:'dsh-ipo-notes-public',factory:require=>{
 
  const IPO_PANEL = 'ipo-notes-public-home'
  const IPO_TASKS = [
-   { id: 'estimate', title: '开盘估算', desc: '用历史首日涨幅估算区间与盈亏',
+   { id: 'estimate', request:'请估算首日开盘参考价和区间，并说明估算依据。', title: '开盘估算', desc: '查看参考区间与历史分档，试算中签盈亏',
      prompt: '帮我估算一只新股的开盘参考价。请先问我股票名称或代码；如果我已经给了发行价，可以直接计算。' },
-   { id: 'calendar', title: '新股日历', desc: '查看近期申购、缴款和上市安排',
-     prompt: '查看未来七天的新股日历。' },
-   { id: 'replay', title: '卖出复盘', desc: '比较上市首日开盘与收盘卖出的盈亏',
-     prompt: '请列出最近可复盘的新股，确认持股数量后比较首日开盘和收盘卖出的盈亏。' },
-   { id: 'tiers', title: '五档对照', desc: '按发行价和历史涨幅划分五档',
-     prompt: '请按发行价列出五档历史开盘涨幅及对应价格区间。如果我还没提供发行价，请先询问。' }
+   { id: 'calendar', request:'请查这只股票的申购、中签、缴款和上市日期。', title: '新股日历', desc: '查看未来七天的申购、缴款和上市安排',
+     prompt: '查看未来七天的新股日历。' }
  ]
 
- const homeStyle = {
-   page: { height: '100%', minHeight: 0, width: '100%', overflow: 'auto', color: 'var(--dsw-alias-label-primary)', background: 'var(--dsw-alias-bg-base)' },
-   inner: { maxWidth: 800, margin: '0 auto', padding: '48px 28px' },
-   title: { margin: '0 0 8px', fontSize: 26, lineHeight: 1.3 },
-   lead: { margin: '0 0 24px', fontSize: 14, lineHeight: 1.6, color: 'var(--dsw-alias-label-secondary)' },
-   error: { margin: '0 0 16px', color: 'var(--dsw-alias-state-error-primary)' },
-   grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 320px),1fr))', gap: 12 },
-   card: {
-     display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8,
-     textAlign: 'left', font: 'inherit', color: 'inherit', cursor: 'pointer',
-     padding: 18, borderRadius: 16,
-     background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-border-l1)'
-   },
-   cardTitle: { fontSize: 17 },
-   cardDesc: { fontSize: 13, lineHeight: 1.55, color: 'var(--dsw-alias-label-secondary)' },
-   go: { marginTop: 'auto', paddingTop: 8, fontSize: 13, color: 'var(--dsw-alias-brand-primary)' }
+ const intro='跟踪沪深新股发行进度，参考同类新股的历史表现，估算上市首日开盘区间。'
+ const muted={fontSize:13,lineHeight:1.6,color:'var(--dsw-alias-label-secondary, #667580)'}
+ const brand='var(--dsw-alias-brand-primary, #087769)'
+ const border='1px solid var(--dsw-alias-border-l1, #8796a444)'
+ const paths={
+  estimate:'M3 19h18M4 15l5-6 4 3 7-8m-6 0h6v6',
+  calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M7 3v4m10-4v4M3 10h18M7 14h2m4 0h3m-9 3h2',
+  arrow:'M4 12h16m-6-6 6 6-6 6',
+  chat:'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 3v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2M8 9h8m-8 4h5',
+  book:'M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M2 8h4m-4 7h4m3-1 3-4 2 2 3-5'
  }
-
- function PanelGlyph({ size = 16 }) {
-   return h('svg', {
-     width: size, height: size, viewBox: '0 0 16 16', fill: 'none',
-     stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round',
-     strokeLinejoin: 'round', 'aria-hidden': 'true'
-   },
-   h('path', { d: 'M2.5 13.5h11M4 10.5l2.2-2.6 2 1.5 2.3-4 1.9 1.4' }))
+ function glyph(name,size=18){
+   return h('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',
+     strokeWidth:1.7,strokeLinecap:'round',strokeLinejoin:'round',style:{flexShrink:0},'aria-hidden':true},
+     h('path',{d:paths[name]}))
  }
-
+ function PanelGlyph({size=16}){return glyph('book',size)}
+ const css=`
+ .ipo-notes-home{height:100%;min-height:0;width:100%;overflow:auto;container-type:inline-size;color:var(--dsw-alias-label-primary,inherit);background:var(--dsw-alias-bg-base,transparent)}
+ .ipo-notes-home *{box-sizing:border-box}
+ .ipo-notes-home .ipo-wrap{max-width:888px;margin:auto;padding:clamp(18px,5cqw,48px) clamp(16px,4cqw,36px)}
+ .ipo-notes-home button,.ipo-notes-home input{font:inherit;color:inherit;background:transparent;border:0;min-width:0}
+ .ipo-notes-home button{cursor:pointer}
+ .ipo-notes-home button:disabled{cursor:wait;opacity:.65}
+ .ipo-notes-home :is(input,button):focus-visible,.ipo-notes-trial button:focus-visible{outline:2px solid ${brand};outline-offset:2px}
+ .ipo-notes-home .ipo-hero{position:relative;overflow:hidden;color:#f4fcfa;background:linear-gradient(115deg,#102e3a,#10554f);border-radius:20px;padding:clamp(20px,4cqw,34px)}
+ .ipo-hero .ipo-kicker{display:flex;gap:9px;align-items:center;color:#9de0cb;font-size:11px;font-weight:650;letter-spacing:2px}
+ .ipo-hero h1{font-size:clamp(26px,4cqw,34px);font-weight:650;color:inherit;letter-spacing:1px;margin:12px 0 8px;line-height:1.25}
+ .ipo-hero p{max-width:74%;line-height:1.8;font-size:14px;margin:0;color:#d5e7e7}
+ .ipo-hero .ipo-art{position:absolute;right:0;top:12px;width:26%;height:66%;pointer-events:none}
+ .ipo-hero form{display:flex;align-items:center;gap:8px;background:#fff;color:#183443;border-radius:12px;padding:6px;margin-top:23px;font-size:14px}
+ .ipo-hero form input{padding:9px 8px;flex:1;color:#12353f;border-radius:7px}
+ .ipo-hero form input::placeholder{color:#647781}
+ .ipo-hero form button{display:flex;align-items:center;gap:8px;background:#076d60;color:white;border-radius:8px;padding:10px 15px;font-weight:600}
+ .ipo-hero form button:hover{background:#05594f}
+ .ipo-notes-home h2{color:inherit;font-size:17px;line-height:1.5;font-weight:650;margin:0}
+ .ipo-notes-home .ipo-section{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:26px 0 12px}
+ .ipo-notes-home .ipo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .ipo-notes-home .ipo-task,.ipo-notes-home .ipo-row{display:flex;align-items:center;width:100%;text-align:left;gap:14px;padding:18px;border:${border};border-radius:14px;background:var(--dsw-alias-bg-layer-1,transparent)}
+ .ipo-notes-home .ipo-task:hover,.ipo-notes-home .ipo-row:hover{background:color-mix(in srgb,${brand} 6%,transparent);border-color:${brand}}
+ .ipo-task .ipo-glyph{width:42px;height:42px;flex:none;border-radius:12px;background:var(--tile);color:var(--ink);display:grid;place-items:center}
+ .ipo-notes-home .ipo-row{padding:13px 6px;border:0;border-bottom:${border};border-radius:0;background:transparent;font-size:14px}
+ .ipo-notes-home .ipo-filter{border:${border};padding:7px 10px;border-radius:9px;font-size:13px;width:180px;max-width:100%}
+ @container(max-width:630px){.ipo-notes-home .ipo-grid{grid-template-columns:1fr}.ipo-hero .ipo-art{display:none}.ipo-hero p{max-width:none}.ipo-notes-home .ipo-task{padding:14px}.ipo-notes-home .ipo-row{gap:8px}}
+ @container(max-width:410px){.ipo-hero form button{padding:10px}.ipo-hero form button svg,.ipo-notes-home .ipo-row>svg{display:none}.ipo-notes-home .ipo-filter{width:138px}.ipo-hero form{font-size:13px}.ipo-hero p{font-size:13px}}
+ `
+ function coverArt(){
+   return h('svg',{className:'ipo-art',viewBox:'0 0 200 160',fill:'none','aria-hidden':true},
+    [30,65,100,135].map(y=>h('path',{key:y,d:'M5 '+y+'H200',stroke:'#9de0cb',opacity:.14,strokeDasharray:'3 5'})),
+    [111,97,110,88,68,79,53,38].map((y,i)=>{
+      const color=[2,5].includes(i)?'#efbc82':'#79d5ba'
+      return h('g',{key:i,transform:'translate('+(18+23*i)+' '+y+')',opacity:.38+i*.07},
+       h('path',{d:'M0 -22V22',stroke:color,strokeWidth:1.6}),
+       h('rect',{x:-5,y:-12,width:10,height:24,rx:2,fill:color}))
+    }))
+ }
+ const tiles=[['#e1f4ee','#086b59'],['#e7efff','#305dac']]
  const normalize = path => path?.replace(/\\/g, '/').replace(/\/+$/, '')
  const findWorkspace = (snapshot, path) => path && snapshot?.items?.find(item => normalize(item.path) === path)
 
@@ -127,16 +162,22 @@ window.__ModuleLoader__.load({id:'dsh-ipo-notes-public',factory:require=>{
    const [error, setError] = useState('')
    const [pending, setPending] = useState('')
    const opening = useRef(false)
+   const [question,setQuestion]=useState('')
+   const [filter,setFilter]=useState('')
    const home = ctx.get('remote')?.$host?.home
-   const path = home && normalize(home) + '/Documents/打新笔记（公开版）'
+   const path = home && normalize(home) + '/Documents/打新笔记'
    const workspaces = ctx.get('workspaces')
-   const workspace = findWorkspace(useList(workspaces?.list), path)
+   const list=useList(workspaces?.list)
+   // Keep existing conversations attached to their original DSH workspace.
+   const legacy=findWorkspace(list,path && path+'（公开版）')
+   const workspace=legacy ?? findWorkspace(list,path)
    const sessions = useList(ctx.get('sessions')?.list)
    const recent = useMemo(() => (workspace?.sessionIds ?? [])
      .map(id => ({ id, summary: sessions?.byId?.[id] }))
      .filter(({ summary: s }) => s && !s.blank && s.origin !== 'subagent' && s.origin !== 'side')
-     .sort((a,b) => b.summary.updatedAt - a.summary.updatedAt)
-     .slice(0, 8), [workspace, sessions])
+     .sort((a,b) => b.summary.updatedAt - a.summary.updatedAt), [workspace, sessions])
+   const visible=recent.filter(({summary:s})=>(s.title||s.displayTitle||'未命名对话').toLowerCase()
+     .includes(filter.trim().toLowerCase())).slice(0,8)
 
    async function open(task, sessionId) {
      if (opening.current) return
@@ -150,13 +191,18 @@ window.__ModuleLoader__.load({id:'dsh-ipo-notes-public',factory:require=>{
          await ui.openSession(sessionId)
          return
        }
-       if (!ui?.startSession) throw Error('请确认侧栏服务已启用，或手动新建「打新笔记（公开版）」会话。')
+       if (!ui?.startSession) throw Error('请确认侧栏服务已启用，或手动新建「打新笔记」会话。')
        if (!path || !workspaces) throw Error('无法定位专用工作区，请重启客户端。')
        const target = workspace ?? await workspaces.create({ path })
-       if (!target?.workspaceId) throw Error('请检查文稿目录下的「打新笔记（公开版）」文件夹。')
+       if (!target?.workspaceId) throw Error('请检查文稿目录下的「打新笔记」文件夹。')
+       if(legacy?.title==='打新笔记（公开版）'&&workspaces.rename){
+         try{await workspaces.rename(target.workspaceId,'打新笔记')}catch{/* Navigation remains available. */}
+       }
+       const input=question.trim()
+       const prompt=task.id==='ask'?(input||'请帮我分析一只新股，先确认股票名称或代码。'):input?input+'\n'+task.request:task.prompt
        await ui.startSession(target.workspaceId, {
          agentPreset: 'ipo-notes-public',
-         prompt: task.prompt,
+         prompt,
          whenDraftExists: 'append'
        })
      } catch (e) {
@@ -168,12 +214,12 @@ window.__ModuleLoader__.load({id:'dsh-ipo-notes-public',factory:require=>{
    }
 
    function history() {
-     const muted = homeStyle.cardDesc
      if (!path || !workspaces?.list || !sessions?.byId)
        return h('p', { style: muted }, '暂时无法读取最近对话，请查看左侧工作区。')
      if (!recent.length)
        return h('p', { style: muted }, '在上方选择任务并发送第一条消息后，对话会显示在这里。')
-     return recent.map(({ id, summary }) => {
+     if(!visible.length)return h('p',{style:muted},'没有匹配的对话，试试股票简称或清空搜索。')
+     return visible.map(({ id, summary }) => {
        const title = summary.title || summary.displayTitle || '未命名对话'
        const date = new Date(summary.updatedAt)
        const time = Number.isFinite(date.getTime()) ? date.toLocaleString('zh-CN', {
@@ -181,28 +227,37 @@ window.__ModuleLoader__.load({id:'dsh-ipo-notes-public',factory:require=>{
        }) : ''
        return h('button', {
          key:id, type:'button', title, disabled:!!pending, onClick:() => open(null, id),
-         style:{ ...homeStyle.card, width:'100%', flexDirection:'row', alignItems:'center',
-           padding:'13px 0', border:0, borderBottom:'1px solid var(--dsw-alias-border-l1)',
-           borderRadius:0, background:'transparent', fontSize:14 }
-       },
+         className:'ipo-row'
+       },glyph('chat',16),
        h('span', { style:{ flex:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' } }, title),
-       h('span', { style:muted }, pending === id ? '正在打开…' : time),
+       h('span', { style:{...muted,fontSize:12,whiteSpace:'nowrap'} }, pending === id ? '正在打开…' : time),
        h('span', { 'aria-hidden':true }, '›'))
      })
    }
-   return h('section', { style: homeStyle.page, 'aria-label': '打新笔记（公开版）入口' },
-     h('div', { style: homeStyle.inner },
-       h('h1', { style: homeStyle.title }, '打新笔记（公开版）'),
-       h('p', { style: homeStyle.lead }, '已内置历史样本和复盘方案，首次使用即可试算。联网后自动更新日历与首日行情。'),
-       error ? h('p', { role: 'alert', style: homeStyle.error }, error) : null,
-       h('div', { style: homeStyle.grid }, IPO_TASKS.map(task =>
-         h('button', { key: task.id, type: 'button', disabled: !!pending, style: homeStyle.card, onClick: () => open(task) },
-           h('strong', { style: homeStyle.cardTitle }, task.title),
-           h('span', { style: homeStyle.cardDesc }, task.desc),
-           h('span', { style: homeStyle.go }, pending === task.id ? '正在打开…' : '填写问题 →')))),
-       h('h2', { style:{ margin:'32px 0 6px', fontSize:18 } }, '最近对话'),
-       history()
-     ))
+   return h('section',{className:'ipo-notes-home','aria-label':'打新笔记'},
+    h('style',null,css),
+    h('div',{className:'ipo-wrap'},
+     h('header',{className:'ipo-hero'},
+      coverArt(),
+      h('div',{className:'ipo-kicker'},glyph('book',20),'IPO FIELD NOTES'),
+      h('h1',null,'打新笔记'),h('p',null,intro),
+      h('form',{onSubmit:e=>{e.preventDefault();return open({id:'ask'})}},
+       h('input',{type:'search',value:question,disabled:!!pending,'aria-label':'股票名称、代码或问题',
+        placeholder:'输入股票名称、代码或问题',onChange:e=>setQuestion(e.target.value)}),
+       h('button',{type:'submit',disabled:!!pending},pending==='ask'?'正在打开…':'起草对话',glyph('arrow',16)))),
+     error&&h('p',{role:'alert',style:{color:'var(--dsw-alias-state-error-primary,#c44736)'}},error),
+     h('div',{className:'ipo-section'},h('h2',null,'研究工具'),h('span',{style:muted},question.trim()?'选择工具将带入上方内容':'选择任务后可编辑草稿，确认后发送')),
+     h('div',{className:'ipo-grid'},IPO_TASKS.map((task,i)=>
+      h('button',{key:task.id,type:'button',className:'ipo-task',disabled:!!pending,onClick:()=>open(task)},
+       h('span',{className:'ipo-glyph',style:{'--tile':tiles[i][0],'--ink':tiles[i][1]}},glyph(task.id,22)),
+       h('span',{style:{flex:1}},h('strong',{style:{display:'block',fontSize:16,marginBottom:4}},task.title),
+        h('span',{style:muted},pending===task.id?'正在打开…':question.trim()&&task.id==='calendar'?'查询所填新股的申购、中签、缴款和上市日期':task.desc)),
+       glyph('arrow',16)))),
+     h('div',{className:'ipo-section'},h('h2',null,'最近对话'),
+      recent.length>0?h('input',{className:'ipo-filter',type:'search',placeholder:'搜索历史对话','aria-label':'搜索历史对话',value:filter,
+       onChange:e=>setFilter(e.target.value)}):null),
+     history(),
+     h('p',{style:{...muted,fontSize:12,marginTop:24}},'仅供研究。开盘估算不代表实际成交价，盈亏试算未扣除交易费用。')))
  }
 
  return { inject: ['slots'], apply(ctx) {
@@ -214,7 +269,7 @@ window.__ModuleLoader__.load({id:'dsh-ipo-notes-public',factory:require=>{
 
    ctx.slots.inject('sidebar.panellist', () =>
      ctx.slots.register(
-       { name: 'sidebar.panellist', id: IPO_PANEL, order: 35, label: () => '打新笔记（公开版）' },
+       { name: 'sidebar.panellist', id: IPO_PANEL, order: 35, label: () => '打新笔记' },
        props => h(PanelGlyph, { size: props && props.size })))
  }}
 }})

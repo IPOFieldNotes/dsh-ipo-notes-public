@@ -6,8 +6,8 @@
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: ipo-notes-public
-        name: 打新笔记（公开版）
-        description: 自动同步新股日历与首日行情，支持开盘估算、五档对照和开收盘复盘
+        name: 打新笔记
+        description: 跟踪沪深新股申购、缴款和上市安排，结合历史样本估算首日开盘区间，按中签股数试算盈亏。
         order: 198
         plugins:
           - id: ipo-public-replay
